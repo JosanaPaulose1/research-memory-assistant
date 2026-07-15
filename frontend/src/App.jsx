@@ -7,7 +7,7 @@ import ChatWindow from "./components/ChatWindow";
 import InputBar from "./components/InputBar";
 import MemoryPanel from "./components/MemoryPanel";
 
-const API = "http://127.0.0.1:8000";
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 // ==========================================
 // USER ID (fix for the "single shared memory pool" gap)
