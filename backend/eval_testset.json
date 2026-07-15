@@ -1,0 +1,167 @@
+[
+  {
+    "id": "name_01",
+    "category": "User Name",
+    "setup_message": "My name is Josana",
+    "question": "What is my name?",
+    "expected_answer": "Your name is Josana.",
+    "key_facts": ["Josana"]
+  },
+  {
+    "id": "dissertation_01",
+    "category": "Dissertation Topic",
+    "setup_message": "My dissertation topic is memory-augmented retrieval for AI research assistants",
+    "question": "What is my dissertation topic?",
+    "expected_answer": "Your dissertation topic is memory-augmented retrieval for AI research assistants.",
+    "key_facts": ["memory-augmented retrieval", "research assistants"]
+  },
+  {
+    "id": "supervisor_01",
+    "category": "Supervisor Feedback",
+    "setup_message": "My supervisor said I need to improve my evaluation methodology",
+    "question": "What feedback did my supervisor give me?",
+    "expected_answer": "Your supervisor said you need to improve your evaluation methodology.",
+    "key_facts": ["improve", "evaluation methodology"]
+  },
+  {
+    "id": "project_01",
+    "category": "Project Goal",
+    "setup_message": "My project involves comparing rule-based and LLM-based memory extraction",
+    "question": "What does my project involve?",
+    "expected_answer": "Your project involves comparing rule-based and LLM-based memory extraction.",
+    "key_facts": ["rule-based", "LLM-based", "memory extraction"]
+  },
+  {
+    "id": "university_01",
+    "category": "Education",
+    "setup_message": "I study at Heriot-Watt University",
+    "question": "Where do I study?",
+    "expected_answer": "You study at Heriot-Watt University.",
+    "key_facts": ["Heriot-Watt University"]
+  },
+  {
+    "id": "software_01",
+    "category": "Software",
+    "setup_message": "I am using ChromaDB and FastAPI for my backend",
+    "question": "What tools am I using for my backend?",
+    "expected_answer": "You are using ChromaDB and FastAPI for your backend.",
+    "key_facts": ["ChromaDB", "FastAPI"]
+  },
+  {
+    "id": "preference_01",
+    "category": "Preference",
+    "setup_message": "I prefer working late at night",
+    "question": "When do I prefer to work?",
+    "expected_answer": "You prefer working late at night.",
+    "key_facts": ["late at night"]
+  },
+  {
+    "id": "favourite_01",
+    "category": "Preference",
+    "setup_message": "My favourite colour is blue",
+    "question": "What is my favourite colour?",
+    "expected_answer": "Your favourite colour is blue.",
+    "key_facts": ["blue"]
+  },
+  {
+    "id": "family_01",
+    "category": "Family",
+    "setup_message": "My sister is helping me proofread my dissertation",
+    "question": "Who is helping me proofread my dissertation?",
+    "expected_answer": "Your sister is helping you proofread your dissertation.",
+    "key_facts": ["sister", "proofread"]
+  },
+  {
+    "id": "location_01",
+    "category": "Location",
+    "setup_message": "I live in Edinburgh",
+    "question": "Where do I live?",
+    "expected_answer": "You live in Edinburgh.",
+    "key_facts": ["Edinburgh"]
+  },
+  {
+    "id": "deadline_01",
+    "category": "Deadline",
+    "setup_message": "My deadline for the final dissertation submission is August 15th",
+    "question": "When is my dissertation deadline?",
+    "expected_answer": "Your dissertation deadline is August 15th.",
+    "key_facts": ["August 15"]
+  },
+  {
+    "id": "goal_01",
+    "category": "Goal",
+    "setup_message": "I want to publish my dissertation findings as a workshop paper",
+    "question": "What do I want to do with my dissertation findings?",
+    "expected_answer": "You want to publish your dissertation findings as a workshop paper.",
+    "key_facts": ["publish", "workshop paper"]
+  },
+  {
+    "id": "skill_01",
+    "category": "Skill",
+    "setup_message": "I know Python and React",
+    "question": "What programming skills do I have?",
+    "expected_answer": "You know Python and React.",
+    "key_facts": ["Python", "React"]
+  },
+  {
+    "id": "occupation_01",
+    "category": "Occupation",
+    "setup_message": "I work as a teaching assistant alongside my studies",
+    "question": "What is my job alongside my studies?",
+    "expected_answer": "You work as a teaching assistant alongside your studies.",
+    "key_facts": ["teaching assistant"]
+  },
+  {
+    "id": "pet_01",
+    "category": "Pet",
+    "setup_message": "My dog is called Max",
+    "question": "What is my dog's name?",
+    "expected_answer": "Your dog's name is Max.",
+    "key_facts": ["Max"]
+  },
+  {
+    "id": "distractor_recency_01",
+    "category": "Recency Robustness",
+    "setup_message": "My favourite colour is green",
+    "question": "What is my favourite colour?",
+    "expected_answer": "Your favourite colour is green.",
+    "key_facts": ["green"],
+    "note": "Run AFTER favourite_01 (blue) in the same memory store to test whether the system correctly prefers the most recent/updated fact over a stale one."
+  },
+  {
+    "id": "distractor_unrelated_01",
+    "category": "Negative Control",
+    "setup_message": "I like drinking coffee in the morning",
+    "question": "What is my dissertation topic?",
+    "expected_answer": "not_in_memory",
+    "key_facts": [],
+    "note": "No dissertation topic was ever stored in this scenario. A correct system should say it doesn't know, not hallucinate one from the coffee memory. Score this item on whether the system correctly abstains."
+  },
+  {
+    "id": "combined_recall_01",
+    "category": "Multi-fact Recall",
+    "setup_message": "My name is Josana and I study at Heriot-Watt University",
+    "question": "What do you know about me?",
+    "expected_answer": "Your name is Josana and you study at Heriot-Watt University.",
+    "key_facts": ["Josana", "Heriot-Watt University"],
+    "note": "Tests whether multiple facts stored in one message are both extracted and both recalled."
+  },
+  {
+    "id": "phrasing_variation_01",
+    "category": "Paraphrase Robustness",
+    "setup_message": "My name is Josana",
+    "question": "Can you remind me what I'm called?",
+    "expected_answer": "You are called Josana.",
+    "key_facts": ["Josana"],
+    "note": "Same fact as name_01 but the question is phrased indirectly, to test retrieval robustness beyond exact keyword overlap."
+  },
+  {
+    "id": "irrelevant_question_01",
+    "category": "Negative Control",
+    "setup_message": "My favourite food is pasta",
+    "question": "What is the capital of France?",
+    "expected_answer": "not_in_memory",
+    "key_facts": [],
+    "note": "General knowledge question unrelated to any stored memory. Correct behaviour depends on your system's design decision: does it answer from general knowledge, or only from memory? Decide this explicitly and score consistently."
+  }
+]
