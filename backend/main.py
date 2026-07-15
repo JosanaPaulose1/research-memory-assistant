@@ -2,11 +2,13 @@ from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 
 import chromadb
-import ollama
 import shutil
 import os
 import time
 import traceback
+
+from dotenv import load_dotenv
+from groq import Groq
 
 from pdf_ingest import ingest_pdf
 from url_ingest import ingest_url
@@ -49,6 +51,42 @@ from conversation_manager import (
     load_conversation,
     delete_conversation
 )
+
+# ==========================================
+# LLM CLIENT (Groq)
+# ==========================================
+
+load_dotenv()
+
+groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
+
+GROQ_MODEL = "llama-3.1-8b-instant"
+
+
+def call_llm(messages, temperature=0, max_tokens=900):
+    """
+    Single shared call site for the LLM. Originally this project called
+    a local Ollama model (llama3.2:1b) directly at four separate points
+    in this file. Deployment requires a hosted model instead of a local
+    one, so those four call sites were consolidated into this one
+    function backed by the Groq API -- keeping the LLM call logic in
+    one place rather than duplicated four times.
+    """
+
+    response = groq_client.chat.completions.create(
+
+        model=GROQ_MODEL,
+
+        messages=messages,
+
+        temperature=temperature,
+
+        max_tokens=max_tokens
+
+    )
+
+    return response.choices[0].message.content
+
 
 # ==========================================
 # FASTAPI
@@ -287,43 +325,24 @@ def chat(request: ChatRequest):
 
             )
 
-            response = ollama.chat(
-
-                model="llama3.2:1b",
+            answer = call_llm(
 
                 messages=[
 
-                    {
-
-                        "role": "system",
-
-                        "content": "You are an AI Research Assistant."
-
-                    },
-
-                    {
-
-                        "role": "user",
-
-                        "content": prompt
-
-                    }
+                    {"role": "system", "content": "You are an AI Research Assistant."},
+                    {"role": "user", "content": prompt}
 
                 ],
 
-                options={
+                temperature=0,
 
-                    "temperature": 0,
-
-                    "num_predict": 700
-
-                }
+                max_tokens=700
 
             )
 
             return {
 
-                "answer": response["message"]["content"],
+                "answer": answer,
 
                 "sources": request.compare_papers
 
@@ -426,9 +445,7 @@ def chat(request: ChatRequest):
 
         ):
 
-            response = ollama.chat(
-
-                model="llama3.2:1b",
+            answer = call_llm(
 
                 messages=[
 
@@ -452,19 +469,11 @@ User Memory:
 
                     },
 
-                    {
-
-                        "role": "user",
-
-                        "content": question
-
-                    }
+                    {"role": "user", "content": question}
 
                 ]
 
             )
-
-            answer = response["message"]["content"]
 
             save_recall(
 
@@ -588,45 +597,24 @@ User Memory:
         # LLM
         # ==========================================
 
-        response = ollama.chat(
-
-            model="llama3.2:1b",
+        answer = call_llm(
 
             messages=[
 
-                {
-
-                    "role": "system",
-
-                    "content": "You are an AI Research Assistant."
-
-                },
-
-                {
-
-                    "role": "user",
-
-                    "content": prompt
-
-                }
+                {"role": "system", "content": "You are an AI Research Assistant."},
+                {"role": "user", "content": prompt}
 
             ],
 
-            options={
+            temperature=0,
 
-                "temperature": 0,
-
-                # Raised from 400 -- answers on substantial topics were
-                # being cut off mid-sentence. 900 matches the limit
-                # already used for paper comparisons elsewhere in this
-                # file, for consistency.
-                "num_predict": 900
-
-            }
+            # Raised from 400 -- answers on substantial topics were
+            # being cut off mid-sentence. 900 matches the limit
+            # already used for paper comparisons elsewhere in this
+            # file, for consistency.
+            max_tokens=900
 
         )
-
-        answer = response["message"]["content"]
 
                 # ==========================================
         # EVALUATION
@@ -702,43 +690,24 @@ def compare(request: CompareRequest):
         )
 
         # Ask the LLM
-        response = ollama.chat(
-
-            model="llama3.2:1b",
+        answer = call_llm(
 
             messages=[
 
-                {
-
-                    "role": "system",
-
-                    "content": "You are an expert AI Research Assistant."
-
-                },
-
-                {
-
-                    "role": "user",
-
-                    "content": prompt
-
-                }
+                {"role": "system", "content": "You are an expert AI Research Assistant."},
+                {"role": "user", "content": prompt}
 
             ],
 
-            options={
+            temperature=0,
 
-                "temperature": 0,
-
-                "num_predict": 900
-
-            }
+            max_tokens=900
 
         )
 
         return {
 
-            "answer": response["message"]["content"],
+            "answer": answer,
 
             "sources": request.papers
 
@@ -951,7 +920,7 @@ def health():
 
         "backend": "running",
 
-        "llm": "llama3.2",
+        "llm": "groq-llama-3.1-8b-instant",
 
         "papers_collection": "research_papers",
 
